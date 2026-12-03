@@ -702,9 +702,10 @@ MoveIt 支持几种方式：
 
   > - **RCM (Remote Center of Motion)** is a fundamental kinematic constraint for minimally invasive surgical robots. The surgical instrument passes through a fixed trocar port; the instrument must pivot about this pivot point without lateral sliding at the port, to avoid tissue injury.
 
-> -There are two categories:
+> There are two categories:
 
 > -1. **Mechanical RCM**: A dedicated parallel or linkage mechanism physically enforces the pivot.
+
 > -2. **Software RCM**: A general redundant manipulator (e.g., 7-DOF collaborative arm) uses constrained kinematics to satisfy the RCM rule in software. This is widely studied with ROS2.
 
-> -ROS2 serves as the distributed software framework to integrate the whole robotic system. Compared with ROS1, its DDS-based communication, configurable QoS, real-time-friendly interfaces and modular `ros2_control` stack make it suitable for surgical robot research.
+> ROS2 serves as the distributed software framework to integrate the whole robotic system. Compared with ROS1, its DDS-based communication, configurable QoS, real-time-friendly interfaces and modular `ros2_control` stack make it suitable for surgical robot research.
