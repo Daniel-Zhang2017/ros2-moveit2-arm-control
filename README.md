@@ -1,4 +1,4 @@
-# 6-DoF Robotic Arm ROS 2 + MoveIt 2 Stack + Arm Hand Gesture Teleoperation + robotic arm controlled by camera detection or voice + Using the roarm_m3 with LeRobot + RCM for surgical robots
+# 6-DoF Robotic Arm ROS 2 + MoveIt 2 Stack + Arm Hand Gesture Teleoperation + robotic arm controlled by real-time hand gestures or voice + Using the roarm_m3 with LeRobot + RCM for surgical robots
 
 [![LeRobot](https://img.shields.io/badge/LeRobot-v0.6+-blue)](https://github.com/huggingface/lerobot)
 [![Python](https://img.shields.io/badge/Python-3.12+-green)](https://www.python.org/)
@@ -8,7 +8,7 @@
 [![C++](https://img.shields.io/badge/C++-17-blue.svg)](https://isocpp.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A complete ROS 2 Humble workspace for a 6-joint manipulator with a parallel gripper, including the robot description, MoveIt 2 planning configuration, hardware bringup, hand-eye calibration, a custom C++ motion commander, MoveIt 2 MTC (MoveIt Task Constructor), custom ROS 2 interfaces (using both ros2 topic and action communication) & pipeline (**using your own arm control commands rather than the code from the arm manufacturer**), **Singularity handling**, Arm Hand Gesture Teleoperation, robotic arm controlled by the **camera detection** or by **voice**, and **using the roarm_m3 with Lerobot**.
+A complete ROS 2 Humble workspace for a 6-joint manipulator with a parallel gripper, including the robot description, MoveIt 2 planning configuration, hardware bringup, hand-eye calibration, a custom C++ motion commander, MoveIt 2 MTC (MoveIt Task Constructor), custom ROS 2 interfaces (using both ros2 topic and action communication) & pipeline (**using your own arm control commands rather than the code from the arm manufacturer**), **Singularity handling**, Arm Hand Gesture Teleoperation, robotic arm controlled by the **real-time hand gestures** or by **voice recognition**, and **using the roarm_m3 with Lerobot**.
 
 Additionally, the **RCM (Remote Center of Motion) for minimally invasive surgical robots** is noted and built (work in progress).
 
