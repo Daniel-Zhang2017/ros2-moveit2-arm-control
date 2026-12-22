@@ -22,7 +22,11 @@ Additionally, the **RCM (Remote Center of Motion) for minimally invasive surgica
 > - `hand_gesture_arm_topic_ctl.py`: uses ROS2 topics, throttled to 5 Hz for pose commands
 > -Hand tracking is implemented with MediaPipe Hand Landmarker.
 
-> (4) **Control a robotic arm using voice commands**：Voice-controlled robotic arm systems establish a communication link between a voice-control node and the robot's underlying driver node. This link enables the robotic arm to execute specific actions in response to commands issued via voice. (**under progressing**)
+> (4) **Control a robotic arm using voice commands**：Voice-controlled robotic arm systems establish a communication link between a voice-control node and the robot's underlying driver node. This link enables the robotic arm to execute specific actions in response to commands issued via voice.
+> - This module adds local, offline voice control to a 6-DoF manipulator running on ROS 2 Humble + MoveIt 2. It uses OpenAI Whisper for on-device speech-to-text, parses natural language commands, and drives the arm through the existing ROS 2 **topic** and **action** interfaces.
+> - src/my_robot_commander_cpp/scripts/
+                                 ├── voice_arm_topic_control.py
+                                 └── voice_arm_action_control.py
 
 > (5) **Cartesian force-controlled surface follower for the Franka Panda arm; please see my other repo.**
 [wall_climb_force_compliance_robot](https://github.com/Daniel-Zhang2017/wall_climb_force_compliance_robot)
