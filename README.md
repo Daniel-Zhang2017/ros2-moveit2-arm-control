@@ -24,9 +24,18 @@ Additionally, the **RCM (Remote Center of Motion) for minimally invasive surgica
 
 > (4) **Control a robotic arm using voice commands**：Voice-controlled robotic arm systems establish a communication link between a voice-control node and the robot's underlying driver node. This link enables the robotic arm to execute specific actions in response to commands issued via voice.
 > - This module adds local, offline voice control to a 6-DoF manipulator running on ROS 2 Humble + MoveIt 2. It uses OpenAI Whisper for on-device speech-to-text, parses natural language commands, and drives the arm through the existing ROS 2 **topic** and **action** interfaces.
-> - src/my_robot_commander_cpp/scripts/
+```
+src/my_robot_commander_cpp/scripts/
                                  ├── voice_arm_topic_control.py
                                  └── voice_arm_action_control.py
+                                 └── voice_arm_topic_control_alsa.py
+                                 └── voice_arm_action_control_alsa.py
+
+```
+>   ## Comparison of two methods for voice recognition: PyAudio (PortAudio) vs ALSA Audio Backends
+> - Both solutions use identical speech recognition logic, ROS 2 control interfaces, command sets, and recognition accuracy. The only core difference is the **audio capture layer** underneath, each suited for different deployment scenarios, performance priorities, and operational overheads.
+> - - **CPU usage**: The **ALSA** backend consumes roughly 10–20% less CPU than PyAudio, a gap that becomes more pronounced on low-power embedded platforms like the Jetson Nano.
+> - - **Long-term stability**: ALSA suffers fewer buffer overflows or audio dropouts under sustained high load; PyAudio may occasionally drop frames under system stress.
 
 > (5) **Cartesian force-controlled surface follower for the Franka Panda arm; please see my other repo.**
 [wall_climb_force_compliance_robot](https://github.com/Daniel-Zhang2017/wall_climb_force_compliance_robot)
