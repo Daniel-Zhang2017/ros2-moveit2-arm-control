@@ -36,6 +36,22 @@ src/my_robot_commander_cpp/scripts/
 > - Both solutions use identical speech recognition logic, ROS 2 control interfaces, command sets, and recognition accuracy. The only core difference is the **audio capture layer** underneath, each suited for different deployment scenarios, performance priorities, and operational overheads.
 > - - **CPU usage**: The **ALSA** backend consumes roughly 10–20% less CPU than PyAudio, a gap that becomes more pronounced on low-power embedded platforms like the Jetson Nano.
 > - - **Long-term stability**: ALSA suffers fewer buffer overflows or audio dropouts under sustained high load; PyAudio may occasionally drop frames under system stress.
+>     ## Voice-Controlled Robotic Arm module (example for src/my_robot_commander_cpp/scripts/voice_arm_topic_control.py )
+> -    Voice-Controlled Robotic Arm module adds **fully offline voice control** to a 6-DoF manipulator running on ROS 2 Humble + MoveIt 2. It uses **Faster-Whisper** for on-device speech-to-text, **WebRTC VAD** for intelligent auto-stop recording, and **pyttsx3 / eSpeak** for audible TTS feedback. Commands are dispatched through the existing ROS 2 topic interface — no changes to the underlying MoveIt 2 planner or commander node are required.
+> -    ## Features
+
+- ✅ **100% offline** — no cloud API, no internet required after first model download
+- ✅ **Faster-Whisper** engine — 2–4× faster than openai-whisper on CPU with int8 quantization
+- ✅ **WebRTC VAD auto-stop** — automatically ends recording when speech stops, no fixed timer
+- ✅ **Text-to-speech feedback** — audible prompts before listening and after each command
+- ✅ **Emergency stop voice command** — highest priority safety keyword
+- ✅ **Gripper open / close** voice control
+- ✅ **Named preset poses** (home, zero, ready)
+- ✅ **Cartesian position control** with optional straight-line path
+- ✅ **Command cooldown** to prevent double-triggering
+- ✅ **Audio peak normalization** for consistent recognition accuracy
+- ✅ **Chinese command support** with text cleaning and fuzzy matching
+- ✅ Works in simulation (FakeSystem) and on physical hardware
 
 > (5) **Cartesian force-controlled surface follower for the Franka Panda arm; please see my other repo.**
 [wall_climb_force_compliance_robot](https://github.com/Daniel-Zhang2017/wall_climb_force_compliance_robot)
@@ -438,6 +454,124 @@ To be added:
 一是一个可在 Humble/Jazzy 跑的极简 ROS2 RCM 约束节点（Python 或 C++），
 
 二是 MoveIt2 + `moveit_servo` 做软件 RCM 的 launch + 配置流程
+
+### Voice-Controlled Robotic Arm (ROS 2 + MoveIt 2)
+
+## Overview
+
+This module adds **fully offline voice control** to a 6-DoF manipulator running on ROS 2 Humble + MoveIt 2. It uses **Faster-Whisper** for on-device speech-to-text, **WebRTC VAD** for intelligent auto-stop recording, and **pyttsx3 / eSpeak** for audible TTS feedback. Commands are dispatched through the existing ROS 2 topic interface — no changes to the underlying MoveIt 2 planner or commander node are required.
+
+The voice control node is completely decoupled from the motion planning layer and shares the same C++ commander backend as the hand-gesture teleoperation pipeline.
+
+## Features
+
+- ✅ **100% offline** — no cloud API, no internet required after first model download
+- ✅ **Faster-Whisper** engine — 2–4× faster than openai-whisper on CPU with int8 quantization
+- ✅ **WebRTC VAD auto-stop** — automatically ends recording when speech stops, no fixed timer
+- ✅ **Text-to-speech feedback** — audible prompts before listening and after each command
+- ✅ **Emergency stop voice command** — highest priority safety keyword
+- ✅ **Gripper open / close** voice control
+- ✅ **Named preset poses** (home, zero, ready)
+- ✅ **Cartesian position control** with optional straight-line path
+- ✅ **Command cooldown** to prevent double-triggering
+- ✅ **Audio peak normalization** for consistent recognition accuracy
+- ✅ **Chinese command support** with text cleaning and fuzzy matching
+- ✅ Works in simulation (FakeSystem) and on physical hardware
+
+## System Architecture
+
+```
+Microphone Audio Input
+        ↓
+WebRTC VAD (voice activity detection → auto-stop)
+        ↓
+Faster-Whisper (local STT, int8 quantized)
+        ↓
+Chinese text cleaning + fuzzy keyword matching
+        ↓
+ROS 2 Topic Publishers (/open_gripper, /joint_command, /pose_command)
+        ↓
+C++ Commander Node (MoveGroupInterface)
+        ↓
+MoveIt 2 Motion Planner
+        ↓
+ros2_control → Robot Hardware / Simulation
+        ↓
+TTS Audio Feedback (pyttsx3 + eSpeak)
+```
+
+## Prerequisites
+
+- Ubuntu 22.04 / ROS 2 Humble
+- Working `ros2-moveit2-arm-control` workspace built and functional
+- Python 3.10+
+- Built-in laptop microphone or USB audio input/output
+- The `my_robot_commander_cpp` commander node running with topic interface
+
+## Installation
+
+### 1. System dependencies
+
+```
+sudo apt update
+sudo apt install portaudio19-dev python3-pyaudio espeak ffmpeg
+```
+
+### 2. Python packages
+
+```
+pip install faster-whisper webrtcvad pyaudio pyttsx3 numpy
+```
+
+> 
+> **Note:** First run will auto-download the Whisper model from Hugging Face. See [Troubleshooting](#troubleshooting) for the `HF_TOKEN` warning.
+
+### 3. Add the script to your workspace
+
+Place `voice_arm_topic_control.py` inside your existing commander package:
+
+```
+src/my_robot_commander_cpp/scripts/
+└── voice_arm_topic_control.py
+```
+
+Make it executable:
+
+```
+chmod +x src/my_robot_commander_cpp/scripts/voice_arm_topic_control.py
+```
+
+### 4. Source your workspace
+
+```
+cd ~/ros2-moveit2-arm-control
+source install/setup.bash
+```
+
+## Quick Start
+
+### Step 1 — Launch the full robot stack
+
+```
+# Terminal 1: MoveIt 2 + ros2_control + RViz
+ros2 launch my_robot_bringup my_robot.launch.xml use_sim_time:=true
+```
+
+### Step 2 — Launch the topic commander node
+
+```
+# Terminal 2: C++ commander node
+ros2 run my_robot_commander_cpp commander_template --ros-args -p use_sim_time:=true
+```
+
+### Step 3 — Launch the voice control node
+
+```
+# Terminal 3: Voice control interface
+cd ~/ros2-moveit2-arm-control
+source install/setup.bash
+python3 src/my_robot_commander_cpp/scripts/voice_arm_topic_control.py
+```
 
 ----------------------------------------------------------------------------------------------------------------------------------------
 
