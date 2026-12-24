@@ -150,6 +150,10 @@ src/
 │             └── hand_gesture_arm_action_ctl.py    # Action-based teleop
 │             └── hand_gesture_arm_topic_ctl.py     # Topic-based teleop (5 Hz)
 │             └── hand_landmarker.task              # MediaPipe hand landmarker model
+│             ├── voice_arm_topic_control.py
+│             └── voice_arm_action_control.py
+│             └── voice_arm_topic_control_alsa.py
+│             └── voice_arm_action_control_alsa.py
 ├── my_robot_description      # Robot URDF / Xacro model
 │   ├── urdf/                 # Arm, gripper, common properties, ros2_control xacro
 │   └── launch/display.launch.xml  # Quick URDF visualization only
